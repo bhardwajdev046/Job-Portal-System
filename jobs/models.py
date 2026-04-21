@@ -33,7 +33,13 @@ class Application(models.Model):
     resume = models.FileField(upload_to='applications/resumes/')
     cover_letter = models.TextField(blank=True)
     applied_at = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, default='Pending') # Pending, Accepted, Rejected
+    STATUS_CHOICES = (
+        ('Pending', 'Pending'),
+        ('Accepted', 'Accepted'),
+        ('Rejected', 'Rejected'),
+    )
+    # ... aapki purani fields (job, user, resume etc.) ...
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
 
     def __str__(self):
         return f"{self.user.username} applied for {self.job.title}"

@@ -1,9 +1,13 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .forms import JobForm
-from .models import Job
-from django.shortcuts import get_object_or_404
 from .models import Job, Application
+from django.views.decorators.http import require_POST
+from django.conf import settings
+from django.core.mail import send_mail
+from django.template.loader import render_to_string # Ye zaroori hai
+from django.utils.html import strip_tags
+
 
 @login_required
 def post_job(request):
@@ -24,7 +28,13 @@ def post_job(request):
 
 # Home page par saari jobs dikhane ke liye update karein
 def home(request):
-    jobs = Job.objects.all().order_by('-created_at')
+    query = request.GET.get('search')
+    if query:
+        # Title ya Company name mein search karega
+        jobs = Job.objects.filter(title__icontains=query) | Job.objects.filter(company_name__icontains=query)
+    else:
+        jobs = Job.objects.all().order_by('-created_at')
+    
     return render(request, 'home.html', {'jobs': jobs})
 
 def job_detail(request, pk):
@@ -82,3 +92,88 @@ def candidate_dashboard(request):
     my_applications = Application.objects.filter(user=request.user).select_related('job')
     
     return render(request, 'jobs/candidate_dashboard.html', {'applications': my_applications})
+
+@login_required
+@require_POST
+def update_application_status(request, app_id):
+    application = get_object_or_404(Application, id=app_id, job__user=request.user)
+    new_status = request.POST.get('status')
+    
+    if new_status in ['Accepted', 'Rejected', 'Pending']:
+        application.status = new_status
+        application.save()
+        
+        # subject = f"Update on your application for {application.job.title}"
+        
+        # if new_status == 'Accepted':
+        #     message = f"Hi {application.user.username},\n\nCongratulations! Your application for '{application.job.title}' at {application.job.company_name} has been Accepted. The recruiter will contact you soon."
+        # elif new_status == 'Rejected':
+        #     message = f"Hi {application.user.username},\n\nThank you for your interest in the '{application.job.title}' position. Unfortunately, the company has decided to move forward with other candidates at this time."
+        # else:
+        #     message = f"Hi {application.user.username},\n\nYour application status for '{application.job.title}' has been moved to Pending."
+
+        # # Actual Send Command
+        # try:
+        #     send_mail(
+        #         subject,
+        #         message,
+        #         settings.EMAIL_HOST_USER,
+        #         [application.user.email], # Candidate ki email ID
+        #         fail_silently=False,
+        #     )
+        #     print("Email sent successfully to console!")
+        context = {
+            'username': application.user.username,
+            'job_title': application.job.title,
+            'status': new_status,
+        }
+        html_message = render_to_string('emails/status_email.html', context)
+        plain_message = strip_tags(html_message) # Plain text version for safety
+
+        try:
+            send_mail(
+                subject=f"Update: {application.job.title} Application",
+                message=plain_message,
+                from_email=settings.EMAIL_HOST_USER,
+                recipient_list=[application.user.email],
+                html_message=html_message, # Ye HTML version bhejega
+                fail_silently=False,
+            )
+        except Exception as e:
+            print(f"Email error: {e}")
+    
+    return redirect('employer_dashboard')
+
+
+# @login_required
+# @require_POST
+# def update_application_status(request, app_id):
+#     application = get_object_or_404(Application, id=app_id, job__user=request.user)
+#     new_status = request.POST.get('status')
+    
+#     if new_status in ['Accepted', 'Rejected', 'Pending']:
+#         application.status = new_status
+#         application.save()
+
+#         # HTML Content Taiyaar karna
+#         context = {
+#             'username': application.user.username,
+#             'job_title': application.job.title,
+#             'status': new_status,
+#         }
+#         html_message = render_to_string('emails/status_email.html', context)
+#         plain_message = strip_tags(html_message) # Plain text version for safety
+
+#         try:
+#             send_mail(
+#                 subject=f"Update: {application.job.title} Application",
+#                 message=plain_message,
+#                 from_email=settings.EMAIL_HOST_USER,
+#                 recipient_list=[application.user.email],
+#                 html_message=html_message, # Ye HTML version bhejega
+#                 fail_silently=False,
+#             )
+#         except Exception as e:
+#             print(f"Email error: {e}")
+    
+#     return redirect('employer_dashboard')

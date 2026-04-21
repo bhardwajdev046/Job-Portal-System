@@ -43,9 +43,21 @@
                                 </a>
                             </td>
                             <td class="py-4 px-4">
-                                <span class="px-3 py-1 rounded-md text-xs font-bold bg-yellow-100 text-yellow-700">Pending</span>
+                                <form action="{% url 'update_status' app.id %}" method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <select name="status" onchange="this.form.submit()" 
+                                        class="text-xs font-bold px-3 py-1 rounded-md outline-none cursor-pointer
+                                        {% if app.status == 'Accepted' %} bg-green-100 text-green-700 
+                                        {% elif app.status == 'Rejected' %} bg-red-100 text-red-700 
+                                        {% else %} bg-yellow-100 text-yellow-700 {% endif %}">
+                                        
+                                        <option value="Pending" {% if app.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Accepted" {% if app.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                                        <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                </form>
                             </td>
-                        </tr>
+                                                    </tr>
                         {% empty %}
                         <tr>
                             <td colspan="4" class="py-8 text-center text-slate-400 italic">No one has applied yet.</td>

@@ -1,0 +1,21 @@
+<div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 15px;">
+    <h2 style="color: #2563eb;">HireHub Update</h2>
+    <p style="font-size: 16px; color: #475569;">Hi <strong>{{ username }}</strong>,</p>
+    
+    <p style="font-size: 16px; color: #1e293b;">
+        Aapki application <strong>{{ job_title }}</strong> ke liye update ki gayi hai.
+    </p>
+
+    <div style="padding: 15px; background-color: #f8fafc; border-radius: 10px; margin: 20px 0; text-align: center;">
+        <span style="font-weight: bold; color: #2563eb; font-size: 18px;">Status: {{ status }}</span>
+    </div>
+
+    <p style="color: #64748b; font-size: 14px;">
+        Ziyaada jaankari ke liye aap apne dashboard par login kar sakte hain.
+    </p>
+    
+    <a href="http://127.0.0.1:8000/jobs/my-applications/" 
+       style="display: inline-block; padding: 10px 20px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
+       View Dashboard
+    </a>
+</div>
