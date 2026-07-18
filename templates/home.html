@@ -1,5 +1,101 @@
 {% extends 'base.html' %}
 {% block content %}
+<div class="max-w-4xl mx-auto px-4 pt-10 pb-6">
+    <div data-aos="zoom-in" class="text-center mb-10">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
+            Find Your <span class="text-blue-600">Dream Career</span>
+        </h1>
+        <p class="text-slate-500 dark:text-slate-400">Browse through thousands of job opportunities</p>
+    </div>
+
+    <form method="GET" action="{% url 'home' %}" class="relative group max-w-2xl mx-auto" data-aos="fade-up">
+        <input type="text" name="search" placeholder="Search by job title or company..." 
+            class="w-full pl-14 pr-32 py-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-blue-500/20 outline-none transition-all shadow-xl dark:text-white text-lg">
+        
+        <div class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400">
+            <i class="fas fa-search text-xl"></i>
+        </div>
+        
+        <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30">
+            Find
+        </button>
+    </form>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 mb-12">
+    <div class="flex flex-wrap justify-center gap-3" data-aos="fade-up" data-aos-delay="100">
+        <a href="{% url 'home' %}" class="px-6 py-2.5 rounded-full bg-blue-600 text-white shadow-lg shadow-blue-500/20 font-medium transition-all">
+            All Jobs
+        </a>
+        {% for cat in categories %}
+            <a href="?category={{ cat.id }}" class="px-6 py-2.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm hover:shadow-md transition-all border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 font-medium">
+                <i class="fas {{ cat.icon }} mr-2 text-blue-500"></i> {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 pb-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for job in jobs %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00" 
+             class="group relative bg-white dark:bg-slate-800 p-7 rounded-3xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 transition-all duration-300 hover:shadow-[0_20px_50px_-20px_rgba(59,130,246,0.3)]">
+            
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity"></div>
+            
+            <div class="relative z-10">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center border border-blue-100 dark:border-blue-800">
+                        <i class="fas fa-briefcase text-blue-600 dark:text-blue-400 text-xl"></i>
+                    </div>
+                    <span class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+                        {{ job.job_type|default:"Full Time" }}
+                    </span>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors mb-1">{{ job.title }}</h3>
+                <p class="text-slate-500 dark:text-slate-400 font-medium mb-4 flex items-center">
+                    <i class="far fa-building mr-2 text-sm"></i> {{ job.company_name }}
+                </p>
+                
+                <div class="flex items-center gap-4 mb-6 text-sm text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center"><i class="fas fa-map-marker-alt mr-2 text-blue-500"></i> {{ job.location }}</span>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase font-bold tracking-tight">Salary</p>
+                        <span class="text-lg font-bold text-slate-900 dark:text-white">
+                            {% if job.salary_range %}
+                                {{ job.salary_range }}
+                            {% else %}
+                                Negotiable
+                            {% endif %}
+                        </span>
+                    </div>
+                    <a href="{% url 'job_detail' job.id %}" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-xl text-sm font-bold group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-20">
+            <div class="bg-slate-100 dark:bg-slate-800/50 inline-block p-6 rounded-full mb-4">
+                <i class="fas fa-search text-4xl text-slate-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 dark:text-white">No jobs found</h3>
+            <p class="text-slate-500">Try adjusting your filters or search terms.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+
+
+{% comment %} {% extends 'base.html' %}
+{% block content %}
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
     <div data-aos="fade-down" class="max-w-2xl mx-auto mb-12">
     <form method="GET" action="{% url 'home' %}" class="relative group">
@@ -15,6 +111,17 @@
         </button>
     </form>
 </div>
+<div class="flex flex-wrap justify-center gap-4 mb-8" data-aos="fade-up">
+    <a href="{% url 'home' %}" class="px-6 py-2 rounded-full bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-all border border-slate-200 dark:border-slate-700">
+        All Jobs
+    </a>
+    {% for cat in categories %}
+        <a href="?category={{ cat.id }}" class="px-6 py-2 rounded-full bg-white dark:bg-slate-800 ...">
+            <i class="fas {{ cat.icon }} mr-2 text-blue-500"></i> {{ cat.name }}
+        </a>
+    {% endfor %}
+</div>
+
     {% for job in jobs %}
     
     <div data-aos="fade-up" data-aos-delay="{{ forloop.counter }}0" 
@@ -43,4 +150,4 @@
     </div>
     {% endfor %}
 </div>
-{% endblock %}
+{% endblock %} {% endcomment %}
