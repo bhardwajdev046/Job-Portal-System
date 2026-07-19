@@ -7,6 +7,16 @@ class User(AbstractUser):
     is_employer = models.BooleanField(default=False)
     is_candidate = models.BooleanField(default=False)
 
+    groups = models.ManyToManyField(
+        'auth.Group',
+        related_name='accounts_user_groups',  # Alag naam de diya
+        blank=True
+    )
+    user_permissions = models.ManyToManyField(
+        'auth.Permission',
+        related_name='accounts_user_permissions',  # Alag naam de diya
+        blank=True
+    )
     def __str__(self):
         return self.username
 

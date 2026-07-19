@@ -1,15 +1,201 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 
 {% block content %}
-<div data-aos="fade-up" class="max-w-xl mx-auto ...">
-    </div>
-<div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6">Post a New Job</h2>
-    <form method="POST">
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-100 my-10" data-aos="fade-up">
+    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 flex items-center gap-2">
+        💼 Post a New Job
+    </h2>
+    
+    <form method="POST" class="space-y-6">
         {% csrf_token %}
-        {{ form|crispy }}
-        <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition shadow-md mt-4">
+        
+        <!-- Row 1: Job Title (Full Width as Company Name is Removed) -->
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">
+                Job Title{% if form.fields.title.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            <input type="text" 
+                   name="title" 
+                   id="id_title" 
+                   value="{{ form.title.value|default_if_none:'' }}" 
+                   placeholder="e.g. Senior Software Engineer" 
+                   class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+            {% if form.title.errors %}
+                <p class="text-red-500 text-xs mt-1 font-medium">{{ form.title.errors.as_text }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Row 2: Location, Job Type & Work Mode (3 Column Layout) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Location{% if form.fields.location.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="text" 
+                       name="location" 
+                       id="id_location" 
+                       value="{{ form.location.value|default_if_none:'' }}" 
+                       placeholder="e.g. Remote / Mumbai, India" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+                {% if form.location.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.location.errors.as_text }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Job Type{% if form.fields.job_type.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="text" 
+                       name="job_type" 
+                       id="id_job_type" 
+                       value="{{ form.job_type.value|default_if_none:'' }}" 
+                       placeholder="e.g. Full-time, Part-time" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+                {% if form.job_type.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.job_type.errors.as_text }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Work Mode{% if form.fields.work_mode.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <select name="work_mode" id="id_work_mode" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 bg-white transition duration-200 shadow-sm text-sm">
+                    {% for value, text in form.fields.work_mode.choices %}
+                        <option value="{{ value }}" {% if form.work_mode.value == value %}selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+                {% if form.work_mode.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.work_mode.errors.as_text }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 3: Experience Required & Skills Required -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Experience Required{% if form.fields.experience_required.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="text" 
+                       name="experience_required" 
+                       id="id_experience_required" 
+                       value="{{ form.experience_required.value|default_if_none:'' }}" 
+                       placeholder="e.g. 2-5 years" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+                {% if form.experience_required.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.experience_required.errors.as_text }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Skills Required{% if form.fields.skills_required.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="text" 
+                       name="skills_required" 
+                       id="id_skills_required" 
+                       value="{{ form.skills_required.value|default_if_none:'' }}" 
+                       placeholder="e.g. Python, Django, React" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+                {% if form.skills_required.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.skills_required.errors.as_text }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 4: Number of Openings & Application Deadline -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Number of Openings{% if form.fields.openings.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="number" 
+                       name="openings" 
+                       id="id_openings" 
+                       value="{{ form.openings.value|default:1 }}" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 transition duration-200 shadow-sm text-sm">
+                {% if form.openings.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.openings.errors.as_text }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Application Deadline{% if form.fields.deadline.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="date" 
+                       name="deadline" 
+                       id="id_deadline" 
+                       value="{{ form.deadline.value|default_if_none:'' }}" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 transition duration-200 shadow-sm text-sm">
+                {% if form.deadline.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.deadline.errors.as_text }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 5: Salary Min & Salary Max -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Min Salary (Annual){% if form.fields.salary_min.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="number" 
+                       name="salary_min" 
+                       id="id_salary_min" 
+                       value="{{ form.salary_min.value|default_if_none:'' }}" 
+                       placeholder="e.g. 400000" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+                {% if form.salary_min.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.salary_min.errors.as_text }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Max Salary (Annual){% if form.fields.salary_max.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <input type="number" 
+                       name="salary_max" 
+                       id="id_salary_max" 
+                       value="{{ form.salary_max.value|default_if_none:'' }}" 
+                       placeholder="e.g. 800000" 
+                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+                {% if form.salary_max.errors %}
+                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.salary_max.errors.as_text }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Row 6: Category Dropdown -->
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">
+                Category{% if form.fields.category.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            <select name="category" id="id_category" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 bg-white transition duration-200 shadow-sm text-sm">
+                {% for value, text in form.fields.category.choices %}
+                    <option value="{{ value }}" {% if form.category.value == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+            </select>
+            {% if form.category.errors %}
+                <p class="text-red-500 text-xs mt-1 font-medium">{{ form.category.errors.as_text }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Row 7: Description Textarea -->
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">
+                Description{% if form.fields.description.required %}<span class="text-red-500">*</span>{% endif %}
+            </label>
+            <textarea name="description" 
+                      id="id_description" 
+                      rows="4" 
+                      placeholder="Describe the roles, responsibilities, and requirements for this position..." 
+                      class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">{{ form.description.value|default_if_none:'' }}</textarea>
+            {% if form.description.errors %}
+                <p class="text-red-500 text-xs mt-1 font-medium">{{ form.description.errors.as_text }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 active:scale-[0.99] transition-all shadow-md hover:shadow-lg mt-4 text-center block text-base">
             Publish Job Listing
         </button>
     </form>

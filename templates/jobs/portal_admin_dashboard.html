@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Portal Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🏢 Portal Admin - Pending Company Requests</h2>
+        <span class="badge bg-primary fs-6">Pending: {{ pending_companies.count }}</span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Reg. Number</th>
+                            <th>Website</th>
+                            <th>Location / Industry</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in pending_companies %}
+                        <tr id="company-row-{{ company.id }}">
+                            <td><strong>{{ company.name }}</strong></td>
+                            <td><code>{{ company.registration_number }}</code></td>
+                            <td><a href="{{ company.website }}" target="_blank">{{ company.website }}</a></td>
+                            <td>{{ company.location }} | {{ company.industry }}</td>
+                            <td class="text-center">
+                                <button class="btn btn-success btn-sm me-2 action-btn" data-id="{{ company.id }}" data-action="approve">Approve ✅</button>
+                                <button class="btn btn-danger btn-sm action-btn" data-id="{{ company.id }}" data-action="reject">Reject ❌</button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">🎉 Sab chaka-chak hai! Koyi bhi pending request nahi hai.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- REAL-TIME JAVASCRIPT LOGIC -->
+<script>
+document.querySelectorAll('.action-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const companyId = this.getAttribute('data-id');
+        const actionType = this.getAttribute('data-action');
+        const row = document.getElementById(`company-row-${companyId}`);
+        
+        // Form Data prepare kiya view ko bhejne ke liye
+        let formData = new FormData();
+        formData.append('action', actionType);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}'); // Django CSRF Safety
+
+        // Fetch API request sent to Django Backend
+        fetch(`/portal-admin/company/${companyId}/update/`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Smoothly remove the row instantly from screen!
+                row.style.transition = "all 0.5s ease";
+                row.style.opacity = 0;
+                setTimeout(() => row.remove(), 500);
+                alert(data.message);
+            } else {
+                alert("Kucch gadbad ho gayi: " + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});
+</script>
+</body>
+</html>

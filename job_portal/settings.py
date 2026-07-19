@@ -143,3 +143,6 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'bhardwajdev046@gmail.com'  # Apni Gmail ID daalein
 EMAIL_HOST_PASSWORD = 'awsmvkzalghachll'  # Gmail ke app password ka use karein
+
+
+AUTH_USER_MODEL = 'jobs.User'

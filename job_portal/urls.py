@@ -15,6 +15,9 @@ urlpatterns = [
     
     # 3. Home Page
     path('', job_views.home, name='home'),
+    # Isko urlpatterns list ke andar add karein
+    path('portal-admin/dashboard/', job_views.portal_admin_dashboard, name='portal_admin_dashboard'),
+    path('portal-admin/company/<int:company_id>/update/', job_views.update_company_status, name='update_company_status'),
 ]
 
 if settings.DEBUG:
