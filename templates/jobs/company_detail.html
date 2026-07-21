@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Yahan se aapka content shuru ho raha hai -->
+<div class="max-w-5xl mx-auto px-4 py-10 space-y-8" data-aos="fade-up">
+
+    <!-- Premium Profile Banner Header -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-2 h-full bg-green-600"></div>
+        
+        <div>
+            <div class="flex items-center gap-3 mb-2">
+                <h1 class="text-3xl font-black text-gray-900 tracking-tight">🏢 {{ company.name }}</h1>
+                <span class="text-xs font-bold px-2.5 py-1 bg-green-50 text-green-700 rounded-full border border-green-200 capitalize">
+                    ✓ {{ company.get_status_display }}
+                </span>
+            </div>
+            <p class="text-gray-500 font-medium text-sm flex items-center gap-4">
+                <span>📂 {{ company.industry|default:"Corporate Sector" }}</span>
+                <span>•</span>
+                <span>📍 {{ company.location }}</span>
+            </p>
+        </div>
+
+        <!-- Quick Stats Widgets Row -->
+        <div class="grid grid-cols-2 gap-4 sm:gap-6 bg-gray-50/70 p-4 rounded-xl border border-gray-200/50">
+            <div class="text-center px-4">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Jobs</p>
+                <p class="text-2xl font-black text-green-600 mt-1">{{ total_jobs_count }}</p>
+            </div>
+            <div class="text-center px-4 border-l border-gray-200">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Employees</p>
+                <p class="text-2xl font-black text-gray-800 mt-1">{{ total_employees_count }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main About and Details Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left 2 Columns: About and Active Openings -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- About Section -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3 mb-4">About the Company</h3>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Welcome to {{ company.name }}. We operate in the {{ company.industry|default:"technology and recruitment" }} space, driving innovation from our main branch located in {{ company.location }}. We focus on scale, quality hire, and sustainable growth.
+                </p>
+            </div>
+
+            <!-- Total Jobs List Section -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3 mb-6 flex items-center justify-between">
+                    <span>🔥 Active Job Openings</span>
+                    <span class="text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md">{{ total_jobs_count }} Jobs</span>
+                </h3>
+                
+                {% if company_jobs %}
+                    <div class="space-y-4">
+                        {% for j in company_jobs %}
+                            <div class="p-5 rounded-xl border border-gray-100 bg-gray-50/40 hover:bg-white hover:border-green-300 hover:shadow-sm transition-all duration-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h4 class="font-extrabold text-gray-800 text-base mb-1">{{ j.title }}</h4>
+                                    <div class="flex items-center gap-3 text-xs text-gray-500 font-medium">
+                                        <span>📍 {{ j.location }}</span>
+                                        <span>•</span>
+                                        <span>💼 {{ j.job_type|default:"Full-Time" }}</span>
+                                        <span>•</span>
+                                        <span class="text-green-600 font-bold">💰 Max: ₹{{ j.salary_max|floatformat:"0" }}</span>
+                                    </div>
+                                </div>
+                                <a href="{% url 'job_detail' j.pk %}" class="inline-flex justify-center items-center bg-green-600 hover:bg-green-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-colors shadow-sm">
+                                    View Job ↗
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-400 text-sm italic text-center py-6">No jobs posted by this company yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right 1 Column: Meta Details Panel (Website etc) -->
+        <div class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:sticky lg:top-6 space-y-4">
+                <h3 class="text-lg font-bold text-gray-900 border-b border-gray-100 pb-2">Company Overview</h3>
+                
+                <div>
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Official Website</span>
+                    {% if company.website %}
+                        <a href="{{ company.website }}" target="_blank" class="block text-sm font-semibold text-green-600 hover:underline mt-0.5 truncate">
+                            🌐 {{ company.website }} ↗
+                        </a>
+                    {% else %}
+                        <p class="text-sm text-gray-500 italic mt-0.5">Not Provided</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Main HQ Location</span>
+                    <p class="text-sm font-semibold text-gray-800 mt-0.5">📍 {{ company.location }}</p>
+                </div>
+
+                <div>
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Industry Type</span>
+                    <p class="text-sm font-semibold text-gray-800 mt-0.5">📂 {{ company.industry|default:"General Enterprise" }}</p>
+                </div>
+
+                {% if company.registration_number %}
+                <div>
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Reg Number</span>
+                    <p class="text-sm font-mono text-gray-600 mt-0.5 bg-gray-50 p-1.5 rounded border border-gray-100 text-xs">
+                        🆔 {{ company.registration_number }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %} 
+<!-- Ye endblock hona zaroori hai tabhi screen par data dikhega -->

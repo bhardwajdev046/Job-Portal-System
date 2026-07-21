@@ -1,73 +1,101 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <div class="flex justify-between items-center mb-10">
-        <h1 class="text-3xl font-extrabold dark:text-white">Employer <span class="text-blue-600">Dashboard</span></h1>
-        <a href="{% url 'post_job' %}" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-blue-500/30 hover:scale-105 transition-all">
-            + Post New Job
-        </a>
+<div class="max-w-7xl mx-auto py-8 px-4 space-y-8" data-aos="fade-up">
+
+    <!-- 1. Top Analytics Stats Bar -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Active Jobs</p>
+            <p class="text-3xl font-black text-blue-600 mt-2">{{ total_posted_jobs }}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Applications Received</p>
+            <p class="text-3xl font-black text-cyan-500 mt-2">{{ total_applications }}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Shortlisted Candidates</p>
+            <p class="text-3xl font-black text-green-500 mt-2">{{ shortlisted_candidates }}</p>
+        </div>
     </div>
 
-    <div class="space-y-8">
-        {% for job in jobs %}
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
-            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-4 mb-4">
-                <div>
-                    <h2 class="text-xl font-bold dark:text-white">{{ job.title }}</h2>
-                    <p class="text-slate-500 text-sm">Posted on {{ job.created_at|date }}</p>
-                </div>
-                <span class="bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 px-4 py-1 rounded-full text-sm font-bold">
-                    {{ job.applications.count }} Applications
-                </span>
-            </div>
+    <!-- 2. Active Posted Jobs & Applicants Section -->
+    <div class="space-y-6">
+        <h2 class="text-2xl font-black text-slate-800 dark:text-slate-100">Posted Jobs & Applications</h2>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left">
-                    <thead>
-                        <tr class="text-slate-400 text-sm uppercase tracking-wider">
-                            <th class="py-3 px-4">Candidate</th>
-                            <th class="py-3 px-4">Applied Date</th>
-                            <th class="py-3 px-4">Resume</th>
-                            <th class="py-3 px-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-                        {% for app in job.applications.all %}
-                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
-                            <td class="py-4 px-4 dark:text-slate-200 font-medium">{{ app.user.username }}</td>
-                            <td class="py-4 px-4 text-slate-500 text-sm">{{ app.applied_at|date }}</td>
-                            <td class="py-4 px-4">
-                                <a href="{{ app.resume.url }}" target="_blank" class="text-blue-600 hover:underline flex items-center gap-1">
-                                    📄 View PDF
-                                </a>
-                            </td>
-                            <td class="py-4 px-4">
-                                <form action="{% url 'update_status' app.id %}" method="POST" class="inline">
-                                    {% csrf_token %}
-                                    <select name="status" onchange="this.form.submit()" 
-                                        class="text-xs font-bold px-3 py-1 rounded-md outline-none cursor-pointer
-                                        {% if app.status == 'Accepted' %} bg-green-100 text-green-700 
-                                        {% elif app.status == 'Rejected' %} bg-red-100 text-red-700 
-                                        {% else %} bg-yellow-100 text-yellow-700 {% endif %}">
-                                        
-                                        <option value="Pending" {% if app.status == 'Pending' %}selected{% endif %}>Pending</option>
-                                        <option value="Accepted" {% if app.status == 'Accepted' %}selected{% endif %}>Accepted</option>
-                                        <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
-                                    </select>
-                                </form>
-                            </td>
-                                                    </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4" class="py-8 text-center text-slate-400 italic">No one has applied yet.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        {% for j in jobs %}
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                
+                <!-- Job Title & ZIP Download Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">{{ j.title }}</h3>
+                        <p class="text-xs text-slate-500 font-medium">Posted on {{ j.created_at|date:"M d, Y" }} • Total Applications: {{ j.applications.count }}</p>
+                    </div>
+
+                    <!-- 🔥 Single Click Resumes ZIP Download Button -->
+                    <a href="{% url 'download_all_resumes' j.id %}" class="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-blue-400 px-4 py-2.5 rounded-xl text-xs font-bold transition-all w-fit border border-blue-200 dark:border-slate-700">
+                        📥 Download Resumes (.zip)
+                    </a>
+                </div>
+
+                <!-- Candidates Table for this Job -->
+                {% if j.applications.all %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-xs">
+                                <tr>
+                                    <th class="p-3">Candidate</th>
+                                    <th class="p-3">Resume</th>
+                                    <th class="p-3">Status</th>
+                                    <th class="p-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                {% for app in j.applications.all %}
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-800 dark:text-slate-200">
+                                            {{ app.user.username }}
+                                            <span class="block text-xs font-normal text-slate-400">{{ app.user.email }}</span>
+                                        </td>
+                                        <td class="p-3">
+                                            {% if app.resume %}
+                                                <a href="{{ app.resume.url }}" target="_blank" class="text-blue-600 hover:underline font-medium text-xs">📄 View PDF</a>
+                                            {% else %}
+                                                <span class="text-slate-400 text-xs">No Resume</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="p-3">
+                                            <span class="text-xs font-bold px-2.5 py-1 rounded-full capitalize
+                                                {% if app.status == 'Accepted' %}bg-green-50 text-green-700
+                                                {% elif app.status == 'Rejected' %}bg-red-50 text-red-700
+                                                {% else %}bg-amber-50 text-amber-700{% endif %}">
+                                                {{ app.status|default:"Pending" }}
+                                            </span>
+                                        </td>
+                                        <td class="p-3">
+                                            <form action="{% url 'update_application_status' app.id %}" method="post" class="flex gap-2">
+                                                {% csrf_token %}
+                                                <button name="status" value="Accepted" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-lg">Accept</button>
+                                                <button name="status" value="Rejected" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1 rounded-lg">Reject</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-slate-400 text-xs italic py-2">No applications received yet for this job.</p>
+                {% endif %}
+
             </div>
-        </div>
+        {% empty %}
+            <div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-slate-500">You haven't posted any jobs yet.</p>
+            </div>
         {% endfor %}
     </div>
+
 </div>
 {% endblock %}

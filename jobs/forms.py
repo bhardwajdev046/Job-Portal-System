@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import Job, Company
+from .models import CompanyJoinRequest, Job, Company
 
 User = get_user_model()
 
@@ -85,3 +85,17 @@ class JobForm(forms.ModelForm):
             }),
             'deadline': forms.DateInput(attrs={'type': 'date'}),
         }
+
+class CompanyJoinRequestForm(forms.ModelForm):
+    company = forms.ModelChoiceField(
+        # 🔥 Sabhi verified (aur pending) companies show karne ke liye:
+        queryset=Company.objects.all(), 
+        widget=forms.Select(attrs={
+            'class': 'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500'
+        }),
+        empty_label="-- Select Registered Company --"
+    )
+
+    class Meta:
+        model = CompanyJoinRequest
+        fields = ['company']

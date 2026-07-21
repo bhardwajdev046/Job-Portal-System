@@ -26,49 +26,49 @@
         </div>
 
         <!-- Row 2: Location, Job Type & Work Mode (3 Column Layout) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">
-                    Location{% if form.fields.location.required %}<span class="text-red-500">*</span>{% endif %}
-                </label>
-                <input type="text" 
-                       name="location" 
-                       id="id_location" 
-                       value="{{ form.location.value|default_if_none:'' }}" 
-                       placeholder="e.g. Remote / Mumbai, India" 
-                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
-                {% if form.location.errors %}
-                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.location.errors.as_text }}</p>
-                {% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">
-                    Job Type{% if form.fields.job_type.required %}<span class="text-red-500">*</span>{% endif %}
-                </label>
-                <input type="text" 
-                       name="job_type" 
-                       id="id_job_type" 
-                       value="{{ form.job_type.value|default_if_none:'' }}" 
-                       placeholder="e.g. Full-time, Part-time" 
-                       class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
-                {% if form.job_type.errors %}
-                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.job_type.errors.as_text }}</p>
-                {% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">
-                    Work Mode{% if form.fields.work_mode.required %}<span class="text-red-500">*</span>{% endif %}
-                </label>
-                <select name="work_mode" id="id_work_mode" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 bg-white transition duration-200 shadow-sm text-sm">
-                    {% for value, text in form.fields.work_mode.choices %}
-                        <option value="{{ value }}" {% if form.work_mode.value == value %}selected{% endif %}>{{ text }}</option>
-                    {% endfor %}
-                </select>
-                {% if form.work_mode.errors %}
-                    <p class="text-red-500 text-xs mt-1 font-medium">{{ form.work_mode.errors.as_text }}</p>
-                {% endif %}
-            </div>
-        </div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">
+            Location{% if form.fields.location.required %}<span class="text-red-500">*</span>{% endif %}
+        </label>
+        <input type="text" 
+               name="location" 
+               id="id_location" 
+               value="{{ form.location.value|default_if_none:'' }}" 
+               placeholder="e.g. Remote / Mumbai, India" 
+               class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+        {% if form.location.errors %}
+            <p class="text-red-500 text-xs mt-1 font-medium">{{ form.location.errors.as_text }}</p>
+        {% endif %}
+    </div>
+    <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">
+            Job Type{% if form.fields.job_type.required %}<span class="text-red-500">*</span>{% endif %}
+        </label>
+        <input type="text" 
+               name="job_type" 
+               id="id_job_type" 
+               value="{{ form.job_type.value|default_if_none:'' }}" 
+               placeholder="e.g. Full-time, Part-time" 
+               class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 placeholder-gray-400 transition duration-200 shadow-sm text-sm">
+        {% if form.job_type.errors %}
+            <p class="text-red-500 text-xs mt-1 font-medium">{{ form.job_type.errors.as_text }}</p>
+        {% endif %}
+    </div>
+    <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">
+            Work Mode{% if form.fields.work_mode.required %}<span class="text-red-500">*</span>{% endif %}
+        </label>
+        <select name="work_mode" id="id_work_mode" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 text-gray-900 bg-white transition duration-200 shadow-sm text-sm">
+            {% for choice in form.fields.work_mode.choices %}
+                <option value="{{ choice.0 }}" {% if form.work_mode.value == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
+            {% endfor %}
+        </select>
+        {% if form.work_mode.errors %}
+            <p class="text-red-500 text-xs mt-1 font-medium">{{ form.work_mode.errors.as_text }}</p>
+        {% endif %}
+    </div>
+</div>
 
         <!-- Row 3: Experience Required & Skills Required -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

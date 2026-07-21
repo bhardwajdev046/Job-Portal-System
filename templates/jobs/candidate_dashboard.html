@@ -1,28 +1,77 @@
 {% extends 'base.html' %}
-{% block content %}
-<div class="max-w-5xl mx-auto">
-    <h1 class="text-3xl font-extrabold dark:text-white mb-8">My <span class="text-blue-600">Applications</span></h1>
 
-    <div class="grid gap-4">
+{% block content %}
+<div class="max-w-6xl mx-auto py-8 px-4" data-aos="fade-up">
+    <h2 class="text-3xl font-black text-slate-800 dark:text-slate-100 mb-6">My Applications Tracker</h2>
+
+    <div class="space-y-6">
         {% for app in applications %}
-        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 flex justify-between items-center shadow-sm hover:border-blue-500 transition-all">
-            <div>
-                <h3 class="text-xl font-bold dark:text-white">{{ app.job.title }}</h3>
-                <p class="text-blue-600 font-medium">{{ app.job.company_name }}</p>
-                <p class="text-slate-400 text-xs mt-1">Applied on {{ app.applied_at|date }}</p>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all">
+                
+                <!-- Job Meta Row -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">{{ app.job.title }}</h3>
+                        <p class="text-sm font-medium text-slate-500">🏢 {{ app.job.company_name }} • Applied on {{ app.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1.5 rounded-full border w-fit capitalize
+                        {% if app.status == 'Accepted' %}bg-green-50 text-green-700 border-green-200
+                        {% elif app.status == 'Rejected' %}bg-red-50 text-red-700 border-red-200
+                        {% else %}bg-amber-50 text-amber-700 border-amber-200{% endif %}">
+                        Current Status: {{ app.status|default:"Pending" }}
+                    </span>
+                </div>
+
+                <!-- 🔥 Horizontal Stepper Timeline -->
+                <div class="relative flex items-center justify-between w-full max-w-3xl mx-auto my-4 px-2">
+                    
+                    <!-- Line Background -->
+                    <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 z-0"></div>
+                    
+                    <!-- Active Progress Line -->
+                    <div class="absolute top-1/2 left-0 h-1 bg-blue-600 -translate-y-1/2 z-0 transition-all duration-500"
+                         style="width: {% if app.status == 'Accepted' %}100%{% elif app.status == 'Rejected' %}100%{% else %}50%{% endif %};">
+                    </div>
+
+                    <!-- Step 1: Applied -->
+                    <div class="relative z-10 flex flex-col items-center group">
+                        <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md">✓</div>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-2">Applied</span>
+                    </div>
+
+                    <!-- Step 2: Under Review -->
+                    <div class="relative z-10 flex flex-col items-center group">
+                        <div class="w-9 h-9 rounded-full {% if app.status != 'Pending' %}bg-blue-600 text-white{% else %}bg-blue-500 text-white ring-4 ring-blue-100 dark:ring-blue-900/40{% endif %} flex items-center justify-center font-bold text-sm shadow-md">
+                            {% if app.status != 'Pending' %}✓{% else %}2{% endif %}
+                        </div>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-2">Under Review</span>
+                    </div>
+
+                    <!-- Step 3: Decision (Selected / Rejected) -->
+                    <div class="relative z-10 flex flex-col items-center group">
+                        <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow-md
+                            {% if app.status == 'Accepted' %}bg-green-600 text-white
+                            {% elif app.status == 'Rejected' %}bg-red-600 text-white
+                            {% else %}bg-slate-200 dark:bg-slate-800 text-slate-500{% endif %}">
+                            {% if app.status == 'Accepted' %}✓{% elif app.status == 'Rejected' %}✕{% else %}3{% endif %}
+                        </div>
+                        <span class="text-xs font-bold mt-2
+                            {% if app.status == 'Accepted' %}text-green-600
+                            {% elif app.status == 'Rejected' %}text-red-600
+                            {% else %}text-slate-400{% endif %}">
+                            {% if app.status == 'Accepted' %}Shortlisted
+                            {% elif app.status == 'Rejected' %}Not Selected
+                            {% else %}Decision Pending{% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
             </div>
-            <div class="text-right">
-                <span class="px-4 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400">
-                    {{ app.status }}
-                </span>
-                <a href="{% url 'job_detail' app.job.pk %}" class="block mt-2 text-sm text-slate-500 hover:underline">View Job</a>
-            </div>
-        </div>
         {% empty %}
-        <div class="text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
-            <p class="text-slate-500">Aapne abhi tak kisi job ke liye apply nahi kiya hai.</p>
-            <a href="/" class="text-blue-600 font-bold hover:underline">Jobs dhoondein</a>
-        </div>
+            <div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-slate-500">You haven't applied to any jobs yet.</p>
+            </div>
         {% endfor %}
     </div>
 </div>

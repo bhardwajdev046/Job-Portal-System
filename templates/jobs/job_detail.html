@@ -1,61 +1,116 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div data-aos="zoom-in" class="max-w-4xl mx-auto">
-    </div>
-<div class="max-w-4xl mx-auto">
-    <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-xl border border-slate-200 dark:border-slate-700">
-        <div class="flex justify-between items-start mb-6">
-            <div>
-                <h1 class="text-4xl font-extrabold dark:text-white mb-2">{{ job.title }}</h1>
-                <p class="text-xl text-blue-600 dark:text-blue-400 font-semibold">{{ job.company_name }}</p>
-            </div>
-            <span class="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-4 py-2 rounded-full font-bold">
-                {{ job.salary_range }}
-            </span>
-        </div>
-
-        <div class="flex gap-4 mb-8 text-slate-500 dark:text-slate-400 text-sm">
-            <span class="flex items-center">📍 {{ job.location }}</span>
-            <span class="flex items-center">🕒 {{ job.job_type }}</span>
-            <span class="flex items-center">📅 Posted {{ job.created_at|date }}</span>
-        </div>
-
-        <div class="space-y-8">
-            <section>
-                <h2 class="text-2xl font-bold dark:text-white mb-4">Job Description</h2>
-                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">{{ job.description }}</p>
-            </section>
-
-            <section>
-                <h2 class="text-2xl font-bold dark:text-white mb-4">Requirements</h2>
-                <div class="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-100 dark:border-slate-800">
-                    <p class="text-slate-600 dark:text-slate-300 whitespace-pre-line">{{ job.requirements }}</p>
-                </div>
-            </section>
-        </div>
-
-        <div class="mt-10 pt-8 border-t border-slate-100 dark:border-slate-700">
-            {% if user.is_authenticated %}
-                {% if not user.is_employer %}
-                    {% if has_applied %}
-                        <button disabled class="w-full bg-slate-200 dark:bg-slate-700 text-slate-500 py-4 rounded-xl font-bold cursor-not-allowed">
-                            Already Applied ✅
-                        </button>
-                    {% else %}
-                        <a href="{% url 'apply_job' job.pk %}" class="block text-center w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-bold shadow-lg shadow-blue-500/30 transition-all transform hover:-translate-y-1">
-                            Apply for this Position
-                        </a>
-                    {% endif %}
-                {% else %}
-                    <p class="text-center text-slate-500 italic">Employers cannot apply for jobs.</p>
+<div class="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8" data-aos="fade-up">
+    
+    <!-- LEFT & CENTER PANEL: Main Job Details (Takes 2 Columns) -->
+    <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Premium Header Card -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md">
+            <h1 class="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-3">{{ job.title }}</h1>
+            
+            <!-- Requirement 2: Clickable Company Name with Premium Badge -->
+            <div class="mb-6">
+                {% if job.user.company %}
+                    <a href="{% url 'company_detail' job.user.company.id %}" class="inline-flex items-center gap-2 group text-green-600 font-semibold text-lg transition-colors hover:text-green-700">
+                        <span class="text-xs bg-green-50 text-green-700 px-2.5 py-1 rounded-full border border-green-200 group-hover:bg-green-100 transition-colors">
+                            View Profile ↗
+                        </span>
+                    </a>
+                {% else %}  
+                    <span class="text-lg font-semibold text-gray-700 flex items-center gap-1.5">🏢 {{ job.company_name }}</span>
                 {% endif %}
+            </div>
+
+            <!-- Requirement 1: Grid Layout with Refined Badges -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-gray-50/70 p-5 rounded-xl border border-gray-200/60 text-sm text-gray-700 font-medium">
+                <div class="flex items-center gap-2 text-gray-600">📍 <span class="text-gray-900">{{ job.location|default:"Not Specified" }}</span></div>
+                <div class="flex items-center gap-2 text-gray-600">💼 <span class="text-gray-900">{{ job.job_type|default:"Full-Time" }}</span></div>
+                <div class="flex items-center gap-2 text-gray-600 capitalize">🏠 <span class="text-gray-900">{{ job.work_mode|default:"On-site" }}</span></div>
+                <div class="flex items-center gap-2 text-green-700 font-bold">
+                    💰 {% if job.salary_min and job.salary_max %}₹{{ job.salary_min|floatformat:"0" }} - ₹{{ job.salary_max|floatformat:"0" }} PA{% else %}Best in Industry{% endif %}
+                </div>
+                <div class="flex items-center gap-2 text-gray-600">🧑‍💻 <span class="text-gray-900">{{ job.experience_required|default:"Freshers" }}</span></div>
+                <div class="flex items-center gap-2 text-gray-600">👥 <span class="text-gray-900">Openings: {{ job.openings|default:"1" }}</span></div>
+            </div>
+
+            {% if job.deadline %}
+            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">
+                📅 Apply Before: {{ job.deadline|date:"d F Y" }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Job Description Section -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3 mb-4">Job Description</h3>
+            <div class="text-gray-600 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+                {{ job.description }}
+            </div>
+        </div>
+
+        <!-- Required Skills Section (Perfect Loop) -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3 mb-4">Required Skills</h3>
+            {% if job.skills_required %}
+                <div class="flex flex-wrap gap-2.5">
+                    {% for skill in job.skills_required.split %}
+                        <span class="bg-gray-50 text-gray-800 px-3.5 py-2 rounded-xl text-xs font-bold border border-gray-200 flex items-center gap-1.5 transition-all hover:bg-gray-100">
+                            <span class="text-green-600">✓</span> {{ skill|cut:"," }}
+                        </span>
+                    {% endfor %}
+                </div>
             {% else %}
-                <a href="{% url 'login' %}" class="block text-center w-full border-2 border-blue-600 text-blue-600 py-4 rounded-xl font-bold hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
-                    Login to Apply
+                <p class="text-gray-400 text-sm italic">No specific skill keywords listed.</p>
+            {% endif %}
+        </div>
+
+        <!-- 🔥 ACTION CONTAINER: Completely centered Apply system at bottom of left panel -->
+        <div class="flex justify-center items-center pt-6 pb-4">
+            {% if has_applied %}
+                <!-- Already Applied (Locked Center State) -->
+                <button disabled class="w-full sm:w-80 flex items-center justify-center gap-2 bg-gray-100 text-gray-400 border border-gray-200 font-extrabold px-8 py-4 rounded-xl cursor-not-allowed text-base shadow-sm">
+                    🔒 Already Applied
+                </button>
+            {% else %}
+                <!-- Apply Now (Action Center Callout) -->
+                <a href="{% url 'apply_job' job.pk %}" class="w-full sm:w-80 flex items-center justify-center bg-green-600 text-white font-extrabold px-8 py-4 rounded-xl hover:bg-green-700 transform hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-md hover:shadow-xl text-base text-center tracking-wide">
+                    Apply Now
                 </a>
             {% endif %}
         </div>
     </div>
+
+    <!-- RIGHT SIDEBAR PANEL: Requirement 3 - Other Jobs List -->
+    <div class="space-y-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:sticky lg:top-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100 flex items-center gap-2">
+                🔍 Other Jobs from {{ job.company_name }}
+            </h3>
+            
+            {% if other_jobs %}
+                <div class="space-y-4">
+                    {% for o_job in other_jobs %}
+                        <a href="{% url 'job_detail' o_job.pk %}" class="block p-4 rounded-xl bg-gray-50/50 border border-gray-100 hover:border-green-300 hover:bg-white hover:shadow-sm transition-all duration-200 group">
+                            <h4 class="font-bold text-gray-800 group-hover:text-green-600 transition-colors text-sm mb-1.5">
+                                {{ o_job.title }}
+                            </h4>
+                            <div class="flex items-center gap-3 text-xs text-gray-500 font-semibold">
+                                <span class="flex items-center gap-1">📍 {{ o_job.location|truncatechars:15 }}</span>
+                                <span class="text-gray-300">•</span>
+                                <span class="text-green-600 font-bold">💰 ₹{{ o_job.salary_min|floatformat:"0" }} Min</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-400 text-xs italic py-4 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                    No other active openings at the moment.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
 </div>
 {% endblock %}

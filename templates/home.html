@@ -1,153 +1,385 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 pt-10 pb-6">
-    <div data-aos="zoom-in" class="text-center mb-10">
-        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
-            Find Your <span class="text-blue-600">Dream Career</span>
-        </h1>
-        <p class="text-slate-500 dark:text-slate-400">Browse through thousands of job opportunities</p>
-    </div>
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200">
 
-    <form method="GET" action="{% url 'home' %}" class="relative group max-w-2xl mx-auto" data-aos="fade-up">
-        <input type="text" name="search" placeholder="Search by job title or company..." 
-            class="w-full pl-14 pr-32 py-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-blue-500/20 outline-none transition-all shadow-xl dark:text-white text-lg">
-        
-        <div class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400">
-            <i class="fas fa-search text-xl"></i>
-        </div>
-        
-        <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30">
-            Find
-        </button>
-    </form>
-</div>
-
-<div class="max-w-6xl mx-auto px-4 mb-12">
-    <div class="flex flex-wrap justify-center gap-3" data-aos="fade-up" data-aos-delay="100">
-        <a href="{% url 'home' %}" class="px-6 py-2.5 rounded-full bg-blue-600 text-white shadow-lg shadow-blue-500/20 font-medium transition-all">
-            All Jobs
-        </a>
-        {% for cat in categories %}
-            <a href="?category={{ cat.id }}" class="px-6 py-2.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm hover:shadow-md transition-all border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 font-medium">
-                <i class="fas {{ cat.icon }} mr-2 text-blue-500"></i> {{ cat.name }}
-            </a>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="max-w-7xl mx-auto px-4 pb-20">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {% for job in jobs %}
-        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00" 
-             class="group relative bg-white dark:bg-slate-800 p-7 rounded-3xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 transition-all duration-300 hover:shadow-[0_20px_50px_-20px_rgba(59,130,246,0.3)]">
-            
-            <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 rounded-3xl transition-opacity"></div>
-            
-            <div class="relative z-10">
-                <div class="flex justify-between items-start mb-4">
-                    <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center border border-blue-100 dark:border-blue-800">
-                        <i class="fas fa-briefcase text-blue-600 dark:text-blue-400 text-xl"></i>
-                    </div>
-                    <span class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
-                        {{ job.job_type|default:"Full Time" }}
-                    </span>
-                </div>
-
-                <h3 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors mb-1">{{ job.title }}</h3>
-                <p class="text-slate-500 dark:text-slate-400 font-medium mb-4 flex items-center">
-                    <i class="far fa-building mr-2 text-sm"></i> {{ job.company_name }}
-                </p>
-                
-                <div class="flex items-center gap-4 mb-6 text-sm text-slate-500 dark:text-slate-400">
-                    <span class="flex items-center"><i class="fas fa-map-marker-alt mr-2 text-blue-500"></i> {{ job.location }}</span>
-                </div>
-
-                <div class="pt-6 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
-                    <div>
-                        <p class="text-xs text-slate-400 uppercase font-bold tracking-tight">Salary</p>
-                        <span class="text-lg font-bold text-slate-900 dark:text-white">
-                            {% if job.salary_range %}
-                                {{ job.salary_range }}
-                            {% else %}
-                                Negotiable
-                            {% endif %}
-                        </span>
-                    </div>
-                    <a href="{% url 'job_detail' job.id %}" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-xl text-sm font-bold group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
-                        View Details
-                    </a>
-                </div>
+    <!-- 🚀 FLOATING CTA BAR (Top Header Sub-bar) -->
+    <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white py-2.5 px-4 sm:px-8 border-b border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm font-medium">
+            <div class="flex items-center gap-2">
+                <span class="bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full border border-blue-400/30 text-[11px] font-bold uppercase tracking-wide">🔥 Live</span>
+                <span>Connecting Top Talent with World-Class Enterprises</span>
             </div>
-        </div>
-        {% empty %}
-        <div class="col-span-full text-center py-20">
-            <div class="bg-slate-100 dark:bg-slate-800/50 inline-block p-6 rounded-full mb-4">
-                <i class="fas fa-search text-4xl text-slate-400"></i>
-            </div>
-            <h3 class="text-xl font-bold text-slate-800 dark:text-white">No jobs found</h3>
-            <p class="text-slate-500">Try adjusting your filters or search terms.</p>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-{% endblock %}
-
-
-
-{% comment %} {% extends 'base.html' %}
-{% block content %}
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-    <div data-aos="fade-down" class="max-w-2xl mx-auto mb-12">
-    <form method="GET" action="{% url 'home' %}" class="relative group">
-        <input type="text" name="search" placeholder="Search by job title or company..." 
-            class="w-full pl-12 pr-4 py-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-lg dark:text-white">
-        
-        <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        </div>
-        
-        <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700 transition-all">
-            Find
-        </button>
-    </form>
-</div>
-<div class="flex flex-wrap justify-center gap-4 mb-8" data-aos="fade-up">
-    <a href="{% url 'home' %}" class="px-6 py-2 rounded-full bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-all border border-slate-200 dark:border-slate-700">
-        All Jobs
-    </a>
-    {% for cat in categories %}
-        <a href="?category={{ cat.id }}" class="px-6 py-2 rounded-full bg-white dark:bg-slate-800 ...">
-            <i class="fas {{ cat.icon }} mr-2 text-blue-500"></i> {{ cat.name }}
-        </a>
-    {% endfor %}
-</div>
-
-    {% for job in jobs %}
-    
-    <div data-aos="fade-up" data-aos-delay="{{ forloop.counter }}0" 
-         class="group relative bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 transition-all duration-300 hover:shadow-[0_0_30px_-10px_rgba(59,130,246,0.5)]">
-        
-        <div class="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity"></div>
-        
-        <div class="relative z-10">
-            <h3 class="text-xl font-bold dark:text-white group-hover:text-blue-600 transition-colors">{{ job.title }}</h3>
-            <p class="text-slate-500 dark:text-slate-400 mb-4">{{ job.company_name }}</p>
-            
-            <div class="flex items-center gap-2 mb-4">
-                <span class="px-3 py-1 text-xs font-semibold rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                    {{ job.job_type }}
-                </span>
-                <span class="text-xs text-slate-400 italic">{{ job.location }}</span>
-            </div>
-
-            <div class="flex justify-between items-center mt-6">
-                <span class="text-lg font-bold text-slate-800 dark:text-slate-100">{{ job.salary_range }}</span>
-                <a href="{% url 'job_detail' job.pk %}" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-lg text-sm font-bold group-hover:bg-blue-600 group-hover:text-white transition-all">
-                    View Details
+            <div class="flex items-center gap-3">
+                <a href="{% url 'post_job' %}" class="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-lg font-bold transition-all shadow-sm flex items-center gap-1.5">
+                    🏢 Hiring Talent? <span class="font-normal text-blue-200">Post a Job ➔</span>
+                </a>
+                <a href="{% url 'register' %}" class="bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-lg font-bold border border-white/20 transition-all flex items-center gap-1.5">
+                    🧑 Looking for Work? <span class="font-normal text-slate-300">Join Now ➔</span>
                 </a>
             </div>
         </div>
     </div>
-    {% endfor %}
+
+    <!-- 🌟 HERO SECTION -->
+    <section class="relative bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 pt-12 pb-16 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto text-center space-y-6" data-aos="fade-up">
+            <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white">
+                Find Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500">Dream Job</span>
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-base sm:text-xl font-medium max-w-2xl mx-auto">
+                Discover thousands of verified opportunities from trusted companies across India and abroad.
+            </p>
+
+            <!-- 🔍 Search Bar Bar -->
+            <form method="GET" action="{% url 'home' %}" class="bg-white dark:bg-slate-800 p-2.5 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="relative">
+                    <input type="text" name="search" value="{{ query }}" placeholder="Search by Job Title, Skill, or Company..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl text-sm border-0 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="relative">
+                    <input type="text" name="location" value="{{ selected_location }}" placeholder="Location (e.g. Remote, Bangalore)..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl text-sm border-0 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                    🔍 Search Jobs
+                </button>
+            </form>
+
+            <!-- 📈 Live Stats Counter -->
+            <div class="pt-8 grid grid-cols-3 max-w-2xl mx-auto divide-x divide-slate-200 dark:divide-slate-800 text-center">
+                <div>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{{ stats.total_jobs|default:"1,200" }}+</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mt-1">Jobs Posted</p>
+                </div>
+                <div>
+                    <p class="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">{{ stats.total_companies|default:"450" }}+</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mt-1">Verified Companies</p>
+                </div>
+                <div>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{{ stats.total_users|default:"10,000" }}+</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mt-1">Job Seekers</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   <!-- 🏷️ TOP POPULAR CATEGORIES GRID -->
+<section class="max-w-7xl mx-auto py-12 px-4">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white">Popular Categories</h2>
+            <p class="text-xs font-semibold text-slate-500 mt-1">Explore trending career opportunities by domain</p>
+        </div>
+        
+        <!-- View All Categories Trigger Button -->
+        <button onclick="document.getElementById('allCategoriesModal').classList.remove('hidden')" 
+                class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">
+            View All Categories →
+        </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {% for cat in categories %}
+            <a href="?category={{ cat.id }}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl hover:border-blue-500 hover:shadow-lg transition-all text-center group flex flex-col items-center justify-between">
+                
+                <!-- Unique Big Icon -->
+                <div class="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 flex items-center justify-center text-3xl mb-3 group-hover:scale-110 group-hover:bg-blue-50 dark:group-hover:bg-blue-950/40 transition-all">
+                    {% if "Web" in cat.name %}🌐
+                    {% elif "Software" in cat.name %}💻
+                    {% elif "Mobile" in cat.name %}📱
+                    {% elif "Data" in cat.name or "AI" in cat.name %}🤖
+                    {% elif "Cyber" in cat.name or "Security" in cat.name %}🔒
+                    {% elif "DevOps" in cat.name or "Cloud" in cat.name %}☁️
+                    {% elif "UI" in cat.name or "Design" in cat.name %}🎨
+                    {% elif "QA" in cat.name or "Testing" in cat.name %}🧪
+                    {% elif "HR" in cat.name %}👥
+                    {% elif "Sales" in cat.name %}💼
+                    {% elif "Marketing" in cat.name %}📢
+                    {% elif "Finance" in cat.name or "Accounting" in cat.name %}💰
+                    {% elif "Healthcare" in cat.name %}🩺
+                    {% elif "Education" in cat.name or "Internship" in cat.name %}🎓
+                    {% elif "Legal" in cat.name %}⚖️
+                    {% elif "Logistics" in cat.name %}🚚
+                    {% elif "Government" in cat.name %}🏛️
+                    {% elif "Support" in cat.name %}🎧
+                    {% elif "Engineering" in cat.name %}⚙️
+                    {% elif "Game" in cat.name %}🎮
+                    {% else %}📁{% endif %}
+                </div>
+
+                <!-- Category Name -->
+                <h3 class="font-bold text-sm text-slate-800 dark:text-slate-200 group-hover:text-blue-600 transition-colors line-clamp-1 mb-1">
+                    {{ cat.name }}
+                </h3>
+
+                <!-- Dynamic Job Count Badge -->
+                <p class="text-[11px] font-semibold text-slate-400">
+                    {{ cat.total_jobs|default:"0" }} Jobs
+                </p>
+            </a>
+        {% empty %}
+            <div class="col-span-full text-center py-8 text-xs text-slate-400">No categories added yet.</div>
+        {% endfor %}
+    </div>
+
+    <!-- Mobile View All Button -->
+    <div class="mt-6 text-center sm:hidden">
+        <button onclick="document.getElementById('allCategoriesModal').classList.remove('hidden')" 
+                class="text-xs font-bold text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/30 px-5 py-2.5 rounded-xl">
+            View All Categories →
+        </button>
+    </div>
+</section>
+
+    <!-- 🏢 MAIN CONTENT ROW (Sidebar Filters + Job Feed) -->
+    <section class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <!-- 3. DESKTOP FILTERS SIDEBAR (Left Column) -->
+            <aside class="lg:col-span-1 space-y-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl h-fit sticky top-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <h3 class="font-black text-slate-900 dark:text-white text-base">Filter Jobs</h3>
+                    <a href="{% url 'home' %}" class="text-xs text-blue-600 font-bold hover:underline">Clear All</a>
+                </div>
+
+                <form method="GET" action="{% url 'home' %}" class="space-y-5 text-sm">
+                    {% if query %}<input type="hidden" name="search" value="{{ query }}">{% endif %}
+
+                    <!-- Category Filter -->
+                    <div>
+                        <label class="block font-bold text-xs uppercase text-slate-400 mb-2">Category</label>
+                        <select name="category" onchange="this.form.submit()" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Work Mode Filter -->
+                    <div>
+                        <label class="block font-bold text-xs uppercase text-slate-400 mb-2">Work Mode</label>
+                        <div class="space-y-2 text-xs font-medium">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="work_mode" value="" onchange="this.form.submit()" {% if not selected_work_mode %}checked{% endif %}> All Modes
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="work_mode" value="Remote" onchange="this.form.submit()" {% if selected_work_mode == 'Remote' %}checked{% endif %}> 🏠 Remote
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="work_mode" value="Hybrid" onchange="this.form.submit()" {% if selected_work_mode == 'Hybrid' %}checked{% endif %}> 🏢 Hybrid
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="work_mode" value="On-site" onchange="this.form.submit()" {% if selected_work_mode == 'On-site' %}checked{% endif %}> 📍 On-site
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Experience Filter -->
+                    <div>
+                        <label class="block font-bold text-xs uppercase text-slate-400 mb-2">Experience</label>
+                        <select name="experience" onchange="this.form.submit()" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold">
+                            <option value="">Any Experience</option>
+                            <option value="fresher">Fresher (0 Years)</option>
+                            <option value="1-3">1 - 3 Years</option>
+                            <option value="3-5">3 - 5 Years</option>
+                            <option value="5+">5+ Years</option>
+                        </select>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- 4. JOB CARDS FEED (Right Column) -->
+            <main class="lg:col-span-3 space-y-4">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-sm font-bold text-slate-500">Showing <span class="text-slate-900 dark:text-white">{{ jobs.count }}</span> Opportunities</p>
+                </div>
+
+                {% for job in jobs %}
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 hover:shadow-md hover:border-blue-300 dark:hover:border-slate-700 transition-all relative group">
+                        
+                        <!-- Top Header Row -->
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center font-black text-blue-600 text-lg">
+                                    {{ job.company_name|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-black text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
+                                        <a href="{% url 'job_detail' job.id %}">{{ job.title }}</a>
+                                    </h3>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">🏢 {{ job.company_name }}</p>
+                                </div>
+                            </div>
+
+                            <!-- ❤️ Bookmark / Save Job Button -->
+                            <button title="Save Job" class="text-slate-300 hover:text-red-500 text-xl transition-colors">
+                                ❤️
+                            </button>
+                        </div>
+
+                        <!-- Metadata Badges Row -->
+                        <div class="flex flex-wrap items-center gap-3 my-4 text-xs font-bold text-slate-600 dark:text-slate-300">
+                            <span class="bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-md">
+                                💰 ₹{% if job.salary_min %}{{ job.salary_min|floatformat:"0" }} - {{ job.salary_max|floatformat:"0" }}{% else %}8 - 12 LPA{% endif %}
+                            </span>
+                            <span class="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">
+                                🧑 {{ job.experience_required|default:"2–5 Years" }}
+                            </span>
+                            <span class="bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-md">
+                                🏠 {{ job.work_mode|default:"Hybrid" }}
+                            </span>
+                            <span class="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">
+                                📍 {{ job.location }}
+                            </span>
+                        </div>
+
+                        <!-- Footer Info Row -->
+                        <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4 text-xs text-slate-400">
+                            <span>📅 Posted {{ job.created_at|timesince }} ago</span>
+                            <a href="{% url 'job_detail' job.id %}" class="font-bold text-blue-600 hover:underline">
+                                Apply Now ↗
+                            </a>
+                        </div>
+
+                    </div>
+                {% empty %}
+                    <div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <p class="text-slate-500 font-medium">No jobs matched your current filters.</p>
+                    </div>
+                {% endfor %}
+            </main>
+
+        </div>
+    </section>
+
+    <!-- 5. TESTIMONIALS SECTION -->
+    <section class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-16 px-4">
+        <div class="max-w-6xl mx-auto text-center space-y-10">
+            <div>
+                <h2 class="text-3xl font-black text-slate-900 dark:text-white">What Our Candidates Say</h2>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Real Stories from Real Careers</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
+                <div class="p-6 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                    <p class="text-amber-400">⭐⭐⭐⭐⭐</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 font-medium">"Got my dream job in 2 weeks! The direct recruiter connection made all the difference."</p>
+                    <div>
+                        <p class="font-bold text-xs text-slate-900 dark:text-white">Rohan Sharma</p>
+                        <p class="text-[11px] text-slate-400">Software Engineer at TechCorp</p>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                    <p class="text-amber-400">⭐⭐⭐⭐⭐</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 font-medium">"The status tracker on my application dashboard kept me informed at every single step."</p>
+                    <div>
+                        <p class="font-bold text-xs text-slate-900 dark:text-white">Priya Patel</p>
+                        <p class="text-[11px] text-slate-400">UI/UX Designer</p>
+                    </div>
+                </div>
+                <div class="p-6 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                    <p class="text-amber-400">⭐⭐⭐⭐⭐</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 font-medium">"As a recruiter, we hired 5 top talent candidates within a month. Super efficient ZIP resume download feature!"</p>
+                    <div>
+                        <p class="font-bold text-xs text-slate-900 dark:text-white">Amit Verma</p>
+                        <p class="text-[11px] text-slate-400">HR Lead at InnovateX</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. FOOTER SECTION -->
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div class="space-y-3">
+                <h3 class="text-lg font-black text-white">HireHub</h3>
+                <p class="leading-relaxed">Connecting top talent with leading enterprises across the world through smart matching and transparent hiring.</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-white uppercase tracking-wider mb-3">Quick Links</h4>
+                <ul class="space-y-2">
+                    <li><a href="{% url 'home' %}" class="hover:text-white">Find Jobs</a></li>
+                    <li><a href="{% url 'register' %}" class="hover:text-white">Create Candidate Account</a></li>
+                    <li><a href="{% url 'post_job' %}" class="hover:text-white">Post New Job</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-white uppercase tracking-wider mb-3">Legal & Info</h4>
+                <ul class="space-y-2">
+                    <li><a href="#" class="hover:text-white">About Us</a></li>
+                    <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+                    <li><a href="#" class="hover:text-white">Contact Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-white uppercase tracking-wider mb-3">Contact</h4>
+                <p>📍 Location: India</p>
+                <p class="mt-1">📧 Email: support@hirehub.com</p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto border-t border-slate-800 pt-6 text-center text-slate-500">
+            <p>© 2026 HireHub Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
 </div>
-{% endblock %} {% endcomment %}
+
+<!-- 📂 ALL CATEGORIES MODAL POPUP -->
+<div id="allCategoriesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col" data-aos="zoom-in">
+        
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-6">
+            <div>
+                <h3 class="text-xl font-black text-slate-900 dark:text-white">All Job Categories</h3>
+                <p class="text-xs text-slate-400 font-medium">Browse through our complete list of categories</p>
+            </div>
+            <button onclick="document.getElementById('allCategoriesModal').classList.add('hidden')" 
+                    class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center font-bold text-lg">
+                ✕
+            </button>
+        </div>
+
+        <!-- Modal Body (Grid List) -->
+        <div class="overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {% for cat in all_categories %}
+                <a href="?category={{ cat.id }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 transition-all group">
+                    <span class="text-xl">
+                        {% if "Web" in cat.name %}🌐
+                        {% elif "Software" in cat.name %}💻
+                        {% elif "Mobile" in cat.name %}📱
+                        {% elif "Data" in cat.name or "AI" in cat.name %}🤖
+                        {% elif "Cyber" in cat.name or "Security" in cat.name %}🔒
+                        {% elif "DevOps" in cat.name or "Cloud" in cat.name %}☁️
+                        {% elif "UI" in cat.name or "Design" in cat.name %}🎨
+                        {% elif "QA" in cat.name or "Testing" in cat.name %}🧪
+                        {% elif "HR" in cat.name %}👥
+                        {% elif "Sales" in cat.name %}💼
+                        {% elif "Marketing" in cat.name %}📢
+                        {% elif "Finance" in cat.name or "Accounting" in cat.name %}💰
+                        {% elif "Healthcare" in cat.name %}🩺
+                        {% elif "Education" in cat.name or "Internship" in cat.name %}🎓
+                        {% elif "Legal" in cat.name %}⚖️
+                        {% elif "Logistics" in cat.name %}🚚
+                        {% elif "Government" in cat.name %}🏛️
+                        {% elif "Support" in cat.name %}🎧
+                        {% elif "Engineering" in cat.name %}⚙️
+                        {% elif "Game" in cat.name %}🎮
+                        {% else %}📁{% endif %}
+                    </span>
+                    <div>
+                        <h4 class="font-bold text-xs text-slate-800 dark:text-slate-200 group-hover:text-blue-600 transition-colors">{{ cat.name }}</h4>
+                        <p class="text-[10px] text-slate-400">{{ cat.total_jobs|default:"0" }} Jobs</p>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="col-span-full text-center py-4 text-xs text-slate-400">No categories found.</div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

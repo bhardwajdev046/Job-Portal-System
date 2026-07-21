@@ -6,10 +6,18 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.contrib import messages
+import os
+import zipfile
+from io import BytesIO
+from django.http import HttpResponse
+
+import jobs
+
+import jobs
 
 # Aapke forms aur models import
 from .forms import JobForm, RegistrationForm
-from .models import Job, Application, Category, Company, CompanyJoinRequest
+from .models import Job, Application, Category, Company, CompanyJoinRequest, User
 
 # ==================== 1. REGISTER VIEW (Naya Dynamic System) ====================
 def register(request):
@@ -17,6 +25,7 @@ def register(request):
     if request.user.is_authenticated:
         return redirect('home')
         
+    companies = Company.objects.all()
     if request.method == 'POST':
         form = RegistrationForm(request.POST)
         if form.is_valid():
@@ -75,46 +84,12 @@ def register(request):
     else:
         form = RegistrationForm()
         
-    return render(request, 'accounts/register.html', {'form': form})
+    return render(request, 'accounts/register.html', {
+        'form': form,
+        'companies': companies
+    })
 
 # ==================== 2. POST JOB VIEW (Strict Rules) ====================
-# ==================== 2. POST JOB VIEW (Strict Rules) ====================
-# @login_required
-# def post_job(request):
-#     # Live fresh user state database se fetch karne ke liye (.refresh_from_db() ya manual model check)
-#     # Taki session cache wali problem kabhi aaye hi na!
-#     user = request.user
-    
-#     # Rule 1: Role check
-#     if user.role != 'employer':
-#         messages.error(request, "Only employers can post jobs.")
-#         return redirect('home')
-        
-#     # Rule 2 & 3: Database se bilkul live current values check karna
-#     if not user.company or user.company.status != 'verified':
-#         messages.error(request, "Your company is not verified yet by Portal Admin.")
-#         return redirect('home')
-
-#     if not user.is_approved:
-#         messages.error(request, "Your account is pending approval from your Company Admin.")
-#         return redirect('home')
-
-#     if request.method == 'POST':
-#         form = JobForm(request.POST)
-#         if form.is_valid():
-#             job = form.save(commit=False)
-#             job.user = user
-#             job.company_name = user.company.name 
-#             job.save()
-#             messages.success(request, "Job posted successfully!")
-#             return redirect('home')
-#     else:
-#         form = JobForm()
-        
-#     return render(request, 'jobs/post_job.html', {'form': form})
-
-# ==================== 2. POST JOB VIEW (Strict Rules with Debugger) ====================
-# jobs/views.py ke andar aapka updated function:
 
 @login_required
 def post_job(request):
@@ -173,37 +148,80 @@ def post_job(request):
     return render(request, 'jobs/post_job.html', {'form': form})
 
 # ==================== 3. HOME VIEW ====================
+from django.db.models import Count, Q
+
 def home(request):
-    categories = Category.objects.all()
-    cat_id = request.GET.get('category')
-    query = request.GET.get('search')
-    
+    # Search & Filter Parameters
+    query = request.GET.get('search', '')
+    cat_id = request.GET.get('category', '')
+    location = request.GET.get('location', '')
+    job_type = request.GET.get('job_type', '')
+    work_mode = request.GET.get('work_mode', '')
+    experience = request.GET.get('experience', '')
+
+    # Base Queryset
     jobs = Job.objects.all().order_by('-created_at')
 
+    # Apply Filters
+    if query:
+        jobs = jobs.filter(Q(title__icontains=query) | Q(company_name__icontains=query))
     if cat_id:
         jobs = jobs.filter(category__id=cat_id)
+    if location:
+        jobs = jobs.filter(location__icontains=location)
+    if job_type:
+        jobs = jobs.filter(job_type__iexact=job_type)
+    if work_mode and hasattr(Job, 'work_mode'):
+        jobs = jobs.filter(work_mode__iexact=work_mode)
 
-    if query:
-        jobs = jobs.filter(title__icontains=query) | jobs.filter(company_name__icontains=query)
+    # Categories and Companies Data
+    categories = Category.objects.annotate(total_jobs=Count('job')).order_by('-total_jobs')[:12]
 
-    return render(request, 'home.html', {
-        'jobs': jobs, 
+    # 🔥 Modal ke liye SAARI categories (bina kisi limit ke):
+    all_categories = Category.objects.annotate(total_jobs=Count('job')).order_by('name')
+    verified_companies = Company.objects.filter(status='verified')[:10]
+
+    # Live Counters Stats
+    stats = {
+        'total_jobs': Job.objects.count(),
+        'total_companies': Company.objects.filter(status='verified').count(),
+        'total_users': User.objects.filter(role='candidate').count(),
+    }
+
+    context = {
+        'jobs': jobs,
         'categories': categories,
-        'selected_category': cat_id 
-    })
+        'all_categories': all_categories,
+        'verified_companies': verified_companies,
+        'stats': stats,
+        'selected_category': cat_id,
+        'selected_job_type': job_type,
+        'selected_work_mode': work_mode,
+        'selected_location': location,
+        'query': query,
+    }
+    return render(request, 'home.html', context)
 
 
 # ==================== 4. JOB DETAIL VIEW ====================
+
 def job_detail(request, pk):
     job = get_object_or_404(Job, pk=pk)
-    has_applied = False
-    if request.user.is_authenticated:
-        has_applied = Application.objects.filter(job=job, user=request.user).exists()
+    other_jobs = Job.objects.filter(company_name=job.company_name).exclude(pk=job.pk)[:3]
     
-    return render(request, 'jobs/job_detail.html', {
+    # 🔥 CHECK: Kya logged-in candidate pehle apply kar chuka hai?
+    has_applied = False
+    if request.user.is_authenticated and request.user.role == 'candidate':
+        # Agar aapke Application model ka naam Application hai aur fields job aur user hain:
+        has_applied = job.applications.filter(user=request.user).exists() 
+        # (Agar application model ka syntax alag ho toh aap Application.objects.filter(job=job, user=request.user).exists() bhi likh sakte hain)
+
+    context = {
         'job': job,
-        'has_applied': has_applied
-    })
+        'other_jobs': other_jobs,
+        'has_applied': has_applied  # Template ko check pass kiya
+    }
+    return render(request, 'jobs/job_detail.html', context)
     
 
 # ==================== 5. APPLY JOB VIEW ====================
@@ -235,14 +253,23 @@ def apply_job(request, pk):
 # ==================== 6. EMPLOYER DASHBOARD ====================
 @login_required
 def employer_dashboard(request):
-    # Updated Check: Role-based redirect
     if request.user.role != 'employer':
         return redirect('home')
         
     my_jobs = Job.objects.filter(user=request.user).prefetch_related('applications')
     
-    return render(request, 'jobs/dashboard.html', {'jobs': my_jobs})
-
+    # 📊 Analytics Calculations
+    total_posted_jobs = my_jobs.count()
+    total_applications = Application.objects.filter(job__user=request.user).count()
+    shortlisted_candidates = Application.objects.filter(job__user=request.user, status='Accepted').count()
+    
+    context = {
+        'jobs': my_jobs,
+        'total_posted_jobs': total_posted_jobs,
+        'total_applications': total_applications,
+        'shortlisted_candidates': shortlisted_candidates,
+    }
+    return render(request, 'jobs/dashboard.html', context)
 
 # ==================== 7. CANDIDATE DASHBOARD ====================
 @login_required
@@ -326,3 +353,54 @@ def update_company_status(request, company_id):
             return JsonResponse({'status': 'success', 'message': f'Company {company.name} Rejected.'})
             
     return JsonResponse({'status': 'error', 'message': 'Invalid Request'}, status=400)
+
+
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+def company_detail(request, company_id):
+    # 1. Company profile fetch kar rahe hain
+    company = get_object_or_404(Company, pk=company_id)
+    
+    # 2. Is company ki saari jobs fetch kar rahe hain
+    company_jobs = Job.objects.filter(company_name=company.name).order_by('-id')
+    total_jobs_count = company_jobs.count()
+    
+    # 3. Total verified/approved employees (recruiters) is company ke
+    # Kyunki user model mein company ForeignKey/OneToOne hota hai
+    try:
+        total_employees_count = User.objects.filter(company=company).count()
+    except Exception:
+        total_employees_count = 1
+    context = {
+        'company': company,
+        'company_jobs': company_jobs,
+        'total_jobs_count': total_jobs_count,
+        'total_employees_count': total_employees_count if total_employees_count > 0 else 1, # Default 1 min recruiter
+    }
+    
+    return render(request, 'jobs/company_detail.html', context)
+
+# 📦 Download All Resumes as ZIP File View
+@login_required
+def download_all_resumes(request, job_id):
+    job = get_object_or_404(Job, id=job_id, user=request.user)
+    applications = job.applications.filter(resume__isnull=False).exclude(resume='')
+
+    if not applications.exists():
+        messages.error(request, "No resumes found to download.")
+        return redirect('employer_dashboard')
+
+    # InMemory ZIP File Creation
+    zip_buffer = BytesIO()
+    with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
+        for app in applications:
+            if app.resume and os.path.exists(app.resume.path):
+                # File ka unique naam (e.g. CandidateName_Resume.pdf)
+                file_name = f"{app.user.username}_{os.path.basename(app.resume.name)}"
+                zip_file.write(app.resume.path, file_name)
+
+    zip_buffer.seek(0)
+    response = HttpResponse(zip_buffer, content_type='application/zip')
+    response['Content-Disposition'] = f'attachment; filename="{job.title}_All_Resumes.zip"'
+    return response
