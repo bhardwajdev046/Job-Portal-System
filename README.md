@@ -1,15 +1,57 @@
-# 🚀 HireHub - Modern Job Portal
+# 📄 HireHub: AI-Powered Job Portal System
 
-A premium Job Portal built with **Django 6.0**, **Tailwind CSS**, and **AOS Animations**.
+An intelligent Job Portal web application built with **Django** and powered by **LLMs / Groq AI API** for dynamic candidate-job matching and skill gap analysis.
 
-### ✨ Features:
-- **Role-based Auth:** Separate dashboards for Employers and Candidates.
-- **Job Management:** Post, edit, and track job applications.
-- **Email Notifications:** Real-time HTML email updates on application status.
-- **Modern UI:** Dark/Light mode support with smooth scroll animations.
+---
 
-### 🛠️ Tech Stack:
-- **Backend:** Python, Django
-- **Frontend:** Tailwind CSS, AOS (Animate On Scroll)
-- **Database:** SQLite (Development)
-- **Communication:** SMTP Gmail Integration
+## ✨ Features
+
+* 👤 **Candidate & Recruiter Dashboards**
+* 💼 **Job Posting & Application Management**
+* 🤖 **AI Match Score Calculation**
+* 🎯 **Skill Gap Detection & Suggestions**
+* 🏷️ **Dynamic Tag-based Skill Filtering**
+* 🔐 **Secure Authentication System**
+* ⚡ **Fast Real-time AI Analysis**
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
+* **HTML5 / CSS3**
+* **Tailwind CSS / Crispy Forms**
+
+### Backend
+* **Python 3.12**
+* **Django Framework**
+
+### AI / Intelligence Engine
+* **Groq API / OpenAI SDK**
+* **LLaMA 3.3 70B Versatile Model**
+
+### Database
+* **SQLite / PostgreSQL**
+
+---
+
+## 🏗️ Project Architecture
+
+```text
+User / Candidate
+       │
+       ▼
+  Django Views (job_detail)
+       │
+       ├──► Candidate Profile Skills
+       ├──► Job Requirements & Description
+       │
+       ▼
+   AI Engine (Groq / LLaMA-3.3)
+       │
+       ├──► Match Score Calculation (%)
+       ├──► Missing Skill Detection
+       └──► Recommendations
+       │
+       ▼
+ Rendered Job Detail Dashboard
