@@ -104,7 +104,7 @@ pip install -r requirements.txt
 
 Create or update your settings.py or .env file with your Groq API key:
 
-OPENAI_API_KEY = "gsk_your_groq_api_key_here"
+OPENAI_API_KEY = "your_groq_api_key"
 
 ---
 

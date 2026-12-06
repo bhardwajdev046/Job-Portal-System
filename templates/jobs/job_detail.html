@@ -42,6 +42,41 @@
             {% endif %}
         </div>
 
+        {% if ai_analysis %}
+    <!-- 🤖 AI SMART MATCH CARD -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl shadow-xl my-6 border border-indigo-500/30">
+        <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🤖</span>
+                <div>
+                    <h4 class="font-extrabold text-sm text-indigo-200">AI Profile Match Analysis</h4>
+                    <p class="text-xs text-slate-300 mt-0.5">{{ ai_analysis.summary }}</p>
+                </div>
+            </div>
+
+            <!-- Match Score Badge -->
+            <div class="bg-white/10 border border-white/20 px-4 py-2 rounded-xl text-center min-w-[85px]">
+                <p class="text-2xl font-black {% if ai_analysis.match_score >= 80 %}text-green-400{% elif ai_analysis.match_score >= 50 %}text-amber-400{% else %}text-red-400{% endif %}">
+                    {{ ai_analysis.match_score }}%
+                </p>
+                <p class="text-[10px] text-slate-300 font-bold uppercase">Match</p>
+            </div>
+        </div>
+
+        <!-- Missing Skills Pills -->
+        {% if ai_analysis.missing_skills %}
+            <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-slate-400 text-[11px]">💡 Recommended Skills to Learn:</span>
+                {% for skill in ai_analysis.missing_skills %}
+                    <span class="bg-red-500/20 text-red-300 border border-red-500/30 px-2.5 py-0.5 rounded-md font-semibold text-[11px]">
+                        + {{ skill }}
+                    </span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+
         <!-- Job Description Section -->
         <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
             <h3 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-3 mb-4">Job Description</h3>

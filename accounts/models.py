@@ -41,3 +41,22 @@ class EmployerProfile(models.Model):
 
     def __str__(self):
         return self.company_name
+
+from django.conf import settings  # 👈 1. Settings import karein
+
+class Profile(models.Model):
+    # 👈 2. User ki jagah settings.AUTH_USER_MODEL use karein:
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE
+    )
+
+    # Naya Skills Field:
+    skills = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+        help_text="Comma-separated skills (e.g. Python, Docker, HTML)",
+    )
+
+    def __str__(self):
+        return f"{self.user}'s Profile"

@@ -205,21 +205,70 @@ def home(request):
 
 # ==================== 4. JOB DETAIL VIEW ====================
 
+from .models import Job
+from .utils import get_ai_match_score
+
+
 def job_detail(request, pk):
-    job = get_object_or_404(Job, pk=pk)
-    other_jobs = Job.objects.filter(company_name=job.company_name).exclude(pk=job.pk)[:3]
-    
-    # 🔥 CHECK: Kya logged-in candidate pehle apply kar chuka hai?
-    has_applied = False
-    if request.user.is_authenticated and request.user.role == 'candidate':
-        # Agar aapke Application model ka naam Application hai aur fields job aur user hain:
-        has_applied = job.applications.filter(user=request.user).exists() 
-        # (Agar application model ka syntax alag ho toh aap Application.objects.filter(job=job, user=request.user).exists() bhi likh sakte hain)
+    job = get_object_or_404(Job, id=pk)
+    ai_analysis = None
+
+    if request.user.is_authenticated:
+        # 1️⃣ CANDIDATE SKILLS FETCHING LOGIC
+        user_skills = ""
+
+        # Check karein agar request.user ke paas profile relation hai
+        if hasattr(request.user, "profile") and request.user.profile:
+            user_skills = getattr(request.user.profile, "skills", "") or ""
+        elif hasattr(request.user, "skills"):
+            user_skills = getattr(request.user, "skills", "") or ""
+
+        user_skills = str(user_skills).strip()
+
+        # 2️⃣ JOB REQUIRED SKILLS FETCHING LOGIC (Universal Handling)
+        req_skills = ""
+
+        # Check different possible field names in Job model
+        skills_field = (
+            getattr(job, "skills", None)
+            or getattr(job, "required_skills", None)
+            or getattr(job, "skills_required", None)
+        )
+
+        if skills_field is not None:
+            if hasattr(skills_field, "all"):  # ManyToMany or Taggit Manager
+                try:
+                    req_skills = ", ".join(
+                        [str(s.name) for s in skills_field.all()]
+                    )
+                except AttributeError:
+                    req_skills = ", ".join([str(s) for s in skills_field.all()])
+            else:  # CharField or Text
+                req_skills = str(skills_field)
+
+        # Fallback: Agar required skills field direct object se pass na mile toh Description hi heavy fallback maana jayega
+        if not req_skills:
+            req_skills = job.description
+
+        # 3️⃣ TERMINAL DEBUG PRINTING (Problem identify karne ke liye)
+        print("\n=================== 🤖 AI DEBUG LOGS ===================")
+        print("1. Job Title        :", job.title)
+        print("2. Job Description  :", job.description)
+        print("3. Job Req Skills   :", req_skills)
+        print("4. Candidate User   :", request.user.username)
+        print("5. Candidate Skills :", user_skills)
+        print("========================================================\n")
+
+        # 4️⃣ CALL AI UTILITY
+        ai_analysis = get_ai_match_score(
+            job_description=job.description,
+            required_skills=req_skills,
+            candidate_skills=user_skills,
+        )
 
     context = {
         'job': job,
-        'other_jobs': other_jobs,
-        'has_applied': has_applied  # Template ko check pass kiya
+        'ai_analysis': ai_analysis,
     }
     return render(request, 'jobs/job_detail.html', context)
     
