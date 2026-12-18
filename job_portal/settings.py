@@ -12,9 +12,13 @@ load_dotenv(BASE_DIR / '.env')
 # Security settings
 SECRET_KEY = os.environ['SECRET_KEY']
 
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'job-portal-system-gygf.onrender.com',
+    'localhost',
+    '127.0.0.1',
+]
 
 
 # Application definition
